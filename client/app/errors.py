@@ -27,3 +27,7 @@ class StoreError(ClientError):
 
 class EncryptionError(ClientError):
     pass
+
+
+class DecryptionError(ClientError):
+    """Part B only: key-file parsing, El Gamal recovery, AES-GCM failures."""

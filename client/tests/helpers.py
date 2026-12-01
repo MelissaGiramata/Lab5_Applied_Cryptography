@@ -1,6 +1,5 @@
-"""Test helpers: sys.path setup, test-only decryption, private key loader."""
+"""Test helpers: sys.path setup, private key loader, shared decryption (imported)."""
 
-import base64
 import os
 import sys
 
@@ -24,15 +23,4 @@ def load_private_key():
         return int(f.read().strip())
 
 
-def decrypt_lines(lines, a, p):
-    """Test-only decryption (R48). lines: list of 12-char Base64 strings."""
-    out = []
-    for line in lines:
-        raw = base64.b64decode(line, validate=True)
-        assert len(raw) == 8
-        sigma = int.from_bytes(raw[:4], "big")
-        y2 = int.from_bytes(raw[4:], "big")
-        delta = pow(sigma, a, p)
-        x = (pow(delta, -1, p) * y2) % p
-        out.append(x.to_bytes(4, "big").decode("ascii"))
-    return "".join(out)
+from elgamal_decrypt import decrypt_lines  # noqa: E402,F401  (shared code, R48)

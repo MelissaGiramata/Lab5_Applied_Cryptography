@@ -4,7 +4,7 @@ import os
 import uuid
 
 from errors import StoreError, ValidationError
-from validation import check_recipient
+from validation import check_my_username, check_recipient
 
 DEFAULT_RESULTS_DIR = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results")
@@ -93,3 +93,62 @@ def _silent_remove(path):
         os.remove(path)
     except OSError:
         pass
+
+
+# ---- Part A2 / Part B additions --------------------------------------------------------
+
+def _plain_name(name, what):
+    """A plain file name: no folder part, not empty, not '.' or '..', no ':' (drive / stream)."""
+    if (not name or name in (".", "..") or "/" in name or "\\" in name
+            or ":" in name or "\0" in name):
+        raise StoreError(f"{what} must be a plain file name (no folder, no '..')")
+    return name
+
+
+def _inside(results_dir, path):
+    root = os.path.realpath(results_dir)
+    target = os.path.realpath(path)
+    if os.path.commonpath([root, target]) != root or target == root:
+        raise StoreError("output path would be outside the results folder")
+
+
+def _atomic_write(results_dir, path, data):
+    _inside(results_dir, path)
+    _ensure_dir(results_dir)
+    tmp = f"{path}.{uuid.uuid4().hex}.tmp"
+    try:
+        with open(tmp, "wb") as f:
+            f.write(data)
+        os.replace(tmp, path)
+    except OSError as exc:
+        _silent_remove(tmp)
+        raise StoreError(f"cannot write {path}: {exc}") from exc
+    return path
+
+
+def encrypted_file_name(recipient, username, original_name):
+    """<recipient>_<username>_<original_name>.enc, checked (R70)."""
+    try:
+        check_recipient(recipient)
+        check_my_username(username)
+    except ValidationError as exc:
+        raise StoreError(str(exc)) from None
+    _plain_name(original_name, "the original file name")
+    return f"{recipient}_{username}_{original_name}.enc"
+
+
+def output_exists(name, results_dir=DEFAULT_RESULTS_DIR):
+    return os.path.exists(os.path.join(results_dir, _plain_name(name, "output name")))
+
+
+def save_encrypted_file(recipient, username, original_name, data,
+                        results_dir=DEFAULT_RESULTS_DIR):
+    """Write results/<recipient>_<username>_<original_name>.enc (temp file, then rename)."""
+    name = encrypted_file_name(recipient, username, original_name)
+    return _atomic_write(results_dir, os.path.join(results_dir, name), data)
+
+
+def save_decrypted_file(name, data, results_dir=DEFAULT_RESULTS_DIR):
+    """Write results/<name> (temp file, then rename)."""
+    path = os.path.join(results_dir, _plain_name(name, "output name"))
+    return _atomic_write(results_dir, path, data)
