@@ -33,11 +33,11 @@ Two tests that use a real private key are skipped unless `CRYPTO_PRIVATE_KEY_FIL
 
 - The unencrypted AES key I sent to mperkin2: `client/results/aes_key_for_mperkin2.txt`.
 - Its El Gamal-encrypted version: `client/results/aes_key_for_mperkin2.elgamal.txt`. It was uploaded to the shared Drive as `mperkin2_mgirama2_AES_enc_key.txt` (same contents, renamed to follow the Drive naming convention).
-- The file I encrypted with that key: `client/results/mperkin2_mgirama2_Image_for_decryption.jpg.enc` (AES-256-GCM, also uploaded to the Drive).
+- The file I encrypted with that key: `client/results/mperkin2_mgirama2_Image_for_decryption.jpg.enc` (AES-256-GCM, also uploaded to the Drive). Its original image is `client/results/mperkin2_mgirama2_Image_to_decrypt.jpg`.
 
 ## Exchange results
 
-`client/results/image_from_mperkin2.jpg` is the image the professor sent me, decrypted with my private key.
+`client/results/mgirama2_mperkin2_image.jpg` is the image the professor sent me, decrypted with my private key.
 
 ## Security note
 
