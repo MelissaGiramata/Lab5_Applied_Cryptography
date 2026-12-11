@@ -1,4 +1,4 @@
-# Applied Cryptography - Lab 4
+# Applied Cryptography - Lab 5
 
 A Python client for the course crypto server. It fetches a classmate's certificate, verifies it with the CA's RSA key, and encrypts a fresh random AES key with the recipient's El Gamal public key. A second window encrypts files with that AES key and decrypts files sent to me.
 
